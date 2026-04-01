@@ -1,0 +1,34 @@
+name: Telegram Git Push Bot
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:     # Untuk auto-renewal trigger
+
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: true   # Cancel instance lama bila yang baru start
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 310      # 5 jam 10 minit (buffer)
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run Bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          OWNER_ID: ${{ secrets.OWNER_ID }}
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: python bot.py
